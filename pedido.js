@@ -2,6 +2,7 @@
 export const reais = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
 
 export const normalizar = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const unico = (l) => (l.length === 1 ? l[0] : undefined);
 const TIPOS = /^(rua|r|avenida|av|travessa|tv|estrada|rodovia|beco) /;
 
 export function agoraEmBrasilia(d = new Date()) {
@@ -37,8 +38,9 @@ export function acharKm(dados, bairro, rua, numero) {
   if (doBairro === undefined) return null;
   const alvo = normalizar(rua), semTipo = (s) => s.replace(TIPOS, '');
   const nomes = Object.keys(dados.ruas).filter((r) => dados.ruas[r][bairro]);
-  const nome = nomes.find((r) => normalizar(r) === alvo) ?? nomes.find((r) => semTipo(normalizar(r)) === semTipo(alvo));
-  const n = parseInt(numero, 10);
+  const nome = nomes.find((r) => normalizar(r) === alvo) ?? nomes.find((r) => semTipo(normalizar(r)) === semTipo(alvo))
+    ?? unico(nomes.filter((r) => normalizar(r).startsWith(alvo + ' '))); // "Avenida Brasil" → "Avenida Brasil Oeste"
+  const n = parseInt(numero.replace(/\.(?=\d{3})/g, ''), 10);
   if (!nome || !(n > 0)) return doBairro;
   const trechos = dados.ruas[nome][bairro];
   return (trechos.findLast(([inicio]) => inicio <= n) ?? trechos[0])[1];

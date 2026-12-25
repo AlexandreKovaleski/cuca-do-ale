@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="img/icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,400..600;1,400..600&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,400..600;1,400..600&display=swap">
 <link rel="stylesheet" href="estilo.css">
 <script type="module" src="app.js"></script>
 </head>
@@ -37,9 +37,8 @@
 
 <main>
   <div class="coluna">
-    <noscript><p class="nota">Para ver o cardápio, ative o JavaScript ou peça pelo WhatsApp: <a href="https://wa.me/5554996595252">(54) 99659-5252</a>.</p></noscript>
-    <div id="cardapio"></div>
-    <p class="nota">Cada cuca pesa entre 900 g e 1 kg. As calorias são uma estimativa feita pelos ingredientes, antes de assar.</p>
+    <div id="cardapio"><p class="nota">Carregando os sabores. Se eles não aparecerem, recarregue a página ou peça pelo WhatsApp: <a href="https://wa.me/5554996595252">(54) 99659-5252</a>.</p></div>
+    <p class="nota">Cada cuca pesa entre 900 g e 1 kg. As calorias são estimativas, com quantidades aproximadas de recheio.</p>
     <p class="nota">Todas são feitas na mesma cozinha, que também usa amendoim e avelã. Se você tem alergia, avise antes de pedir.</p>
   </div>
 
@@ -65,9 +64,9 @@
   <section class="como coluna" aria-labelledby="t-como">
     <h2 id="t-como">Como funciona</h2>
     <dl>
-      <dt>Pedido</dt><dd>Somente por encomenda. Para receber no mesmo dia, peça até as <span class="limite">17h</span>. As entregas saem por volta das 20h.</dd>
-      <dt>Entrega em Passo Fundo</dt><dd id="regra-taxa"></dd>
-      <dt>Retirada</dt><dd id="onde-retirar"></dd>
+      <dt>Pedido</dt><dd>Somente por encomenda. Para receber no mesmo dia, peça até as <span class="limite">17h</span>. As entregas chegam por volta <span id="hora-entrega">das 20h às 20h30</span>.</dd>
+      <dt>Entrega em Passo Fundo</dt><dd id="regra-taxa">A taxa depende da distância e é combinada pelo WhatsApp.</dd>
+      <dt>Retirada</dt><dd id="onde-retirar">Sem taxa. Combine pelo WhatsApp.</dd>
       <dt>Pagamento</dt><dd>Pix, cartão ou dinheiro.</dd>
     </dl>
   </section>

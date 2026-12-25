@@ -58,17 +58,21 @@ for r in json.loads(baixar(OVERPASS, "bairros.json"))["elements"]:
 assert len(poligonos) >= 20, "Poucos bairros encontrados no OpenStreetMap."
 
 z = zipfile.ZipFile(io.BytesIO(baixar(CNEFE, "cnefe.zip")))
+caixa = {n: (min(a[0] for a, _ in l), max(a[0] for a, _ in l), min(a[1] for a, _ in l), max(a[1] for a, _ in l)) for n, l in poligonos.items()}
+na_caixa = lambda p, c: c[0] <= p[0] <= c[1] and c[2] <= p[1] <= c[3]
 bairro_de, por_bairro, enderecos = {}, defaultdict(list), []
 for r in csv.DictReader(io.TextIOWrapper(z.open(z.namelist()[0]), "utf-8-sig"), delimiter=";"):
     p = (float(r["LATITUDE"]), float(r["LONGITUDE"]))
     if p not in bairro_de:
-        bairro_de[p] = next((n for n, lados in poligonos.items() if dentro(p, lados)), None)
+        bairro_de[p] = next((n for n, lados in poligonos.items() if na_caixa(p, caixa[n]) and dentro(p, lados)), None)
     b = bairro_de[p]
     if not b:
         continue
     por_bairro[b].append(p)
     if r["NUM_ENDERECO"] not in ("", "0"):
         rua = bonito(" ".join(filter(None, (r["NOM_TIPO_SEGLOGR"], r["NOM_TITULO_SEGLOGR"], r["NOM_SEGLOGR"]))))
+        if rua == "Avenida Brasil":
+            continue  # três registros soltos; a avenida está como Oeste, Leste e Centro
         enderecos.append((rua, b, int(r["NUM_ENDERECO"]), p))
 
 celula = lambda p: (math.floor(p[0] / CELULA), math.floor(p[1] / CELULA))

@@ -1,5 +1,5 @@
 import { bairros, base, grupos, loja } from './cardapio.js';
-import { acharKm, agoraEmBrasilia, ehSabado, erroNaData, mensagem, primeiraData, reais, taxaDeEntrega } from './pedido.js';
+import { acharKm, agoraEmBrasilia, erroNaData, mensagem, primeiraData, reais, taxaDeEntrega } from './pedido.js';
 
 const $ = (s) => document.querySelector(s);
 const MAX = 20;
@@ -15,7 +15,10 @@ try {
 // ---------- Cardápio ----------
 function ficha(s) {
   if (s.recheio === null) {
-    return `<p>Pergunte a composição e os alérgicos deste sabor pelo WhatsApp antes de pedir.</p><p><strong>Contém glúten e lactose.</strong></p>`;
+    return `
+    <p><strong>Massa:</strong> ${base.MASSA}.</p>
+    <p>Pergunte pelo WhatsApp o que vai no recheio antes de pedir, principalmente se você tem alergia.</p>
+    <p><strong>Alérgicos: contém trigo, ovo, leite e derivados. Contém glúten. Contém lactose.</strong></p>`;
   }
   return `
     <p><strong>Massa:</strong> ${base.MASSA}.</p>
@@ -57,7 +60,7 @@ $('#atalhos').innerHTML = grupos.map((g) => `<li><a href="#p${g.preco}" aria-lab
 const form = $('form'), janela = $('dialog'), campo = form.elements;
 const itens = () => sabores.filter((s) => pedido[s.nome]).map((s) => ({ nome: s.nome, preco: s.preco, qtd: pedido[s.nome], soSabado: s.soSabado }));
 const temNata = () => itens().some((i) => i.soSabado);
-let enderecos = null, carregando = null;
+let enderecos = null, carregando = null, dataEscolhida = '';
 
 campo.bairro.insertAdjacentHTML('beforeend', bairros.map((b) => `<option>${b}</option>`).join('') + '<option value="Outro bairro">Outro (taxa a combinar)</option>');
 
@@ -99,9 +102,10 @@ function listarItens() {
 }
 
 function ajustarData() {
-  const min = primeiraData(agoraEmBrasilia(), loja.horaLimite, temNata());
+  const agora = agoraEmBrasilia(), min = primeiraData(agora, loja.horaLimite, temNata());
   campo.data.min = min;
-  if (!campo.data.value || campo.data.value < min || (temNata() && !ehSabado(campo.data.value))) campo.data.value = min;
+  campo.data.value = erroNaData(dataEscolhida, agora, loja.horaLimite, temNata()) ? min : dataEscolhida;
+  marcar(campo.data, '');
 }
 
 document.addEventListener('click', (e) => {
@@ -111,14 +115,18 @@ document.addEventListener('click', (e) => {
   pedido[nome] = Math.min(MAX, Math.max(0, (pedido[nome] ?? 0) + Number(b.dataset.muda)));
   if (!pedido[nome]) delete pedido[nome];
   try { localStorage.setItem('pedido', JSON.stringify(pedido)); } catch { /* idem */ }
+  $('#enviado').hidden = true;
   if (tinhaNata !== temNata()) ajustarData();
   if (janela.open && !pedido[nome]) {
     listarItens();
     if (itens().length) $('.itens button:not([hidden])').focus(); else janela.close();
   }
   mostrar();
-  if (b.hidden) b.parentElement.querySelector('.mais').focus();
+  if (!itens().length && !b.isConnected) focarCardapio();
+  else if (b.hidden) b.parentElement.querySelector('.mais').focus();
 });
+// A barra some com o pedido vazio e levaria o foco junto.
+const focarCardapio = () => $('#cardapio .mais').focus({ preventScroll: true });
 
 function carregarEnderecos() {
   carregando ??= fetch('enderecos.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => {
@@ -134,6 +142,7 @@ function listarRuas() {
 }
 
 $('#abrir').addEventListener('click', () => {
+  mostrarPrazo();
   $('#enviado').hidden = true;
   listarItens();
   ajustarData();
@@ -146,6 +155,8 @@ $('.fechar').addEventListener('click', () => janela.close());
 
 form.addEventListener('input', (e) => {
   marcar(e.target, '');
+  $('#enviado').hidden = true;
+  if (e.target.name === 'data') dataEscolhida = campo.data.value;
   if (e.target.name === 'modo' && campo.modo.value === 'entrega') carregarEnderecos();
   if (e.target.name === 'bairro') listarRuas();
   mostrar();
@@ -190,14 +201,19 @@ $('#limpar').addEventListener('click', () => {
   try { localStorage.removeItem('pedido'); } catch { /* idem */ }
   janela.close();
   mostrar();
+  focarCardapio();
 });
 
 // ---------- Prazo no topo ----------
-const { hora } = agoraEmBrasilia();
-$('.prazo').textContent = hora < loja.horaLimite
-  ? `Peça até as ${loja.horaLimite}h e receba hoje, por volta das 20h.`
-  : `Pedidos feitos agora são para amanhã, por volta das 20h.`;
+function mostrarPrazo() {
+  $('.prazo').textContent = agoraEmBrasilia().hora < loja.horaLimite
+    ? `Peça até as ${loja.horaLimite}h e receba hoje, por volta ${loja.horaEntrega}.`
+    : `Pedidos feitos agora são para amanhã, por volta ${loja.horaEntrega}.`;
+}
+mostrarPrazo();
+document.addEventListener('visibilitychange', mostrarPrazo);
 document.querySelectorAll('.limite').forEach((el) => { el.textContent = `${loja.horaLimite}h`; });
+$('#hora-entrega').textContent = loja.horaEntrega;
 const t = loja.tele;
 $('#regra-taxa').textContent = `${reais(t.minimo)} até ${t.kmInclusos} km. Depois, ${reais(t.porKm)} por km a mais. Acima de ${t.maxKm} km, combinamos pelo WhatsApp.`;
 $('#retirada').textContent = `Retirada sem taxa. ${loja.retirada} Combine o horário por lá também.`;

@@ -35,6 +35,8 @@ test('distância pela rua e número, com o bairro como reserva', () => {
   assert.equal(acharKm(d, 'Petrópolis', 'Rua Morom', '900'), 4.4);
   assert.equal(acharKm(d, 'Petrópolis', 'Rua Nova', '10'), 4);
   assert.equal(acharKm(d, 'Centro', 'Rua Morom', 's/n'), 1);
+  assert.equal(acharKm(d, 'Centro', 'Rua Morom', '1.300'), 2.4);
+  assert.equal(acharKm({ bairros: { A: 9 }, ruas: { 'Avenida Brasil Oeste': { A: [[1, 2]] }, 'Avenida Brasil Leste': { B: [[1, 5]] } } }, 'A', 'Avenida Brasil', '50'), 2);
   assert.equal(acharKm(d, 'Outro', 'Rua Morom', '10'), null);
   assert.equal(acharKm(null, 'Centro', 'Rua Morom', '10'), null);
 });
