@@ -6,7 +6,7 @@ export const loja = {
   horaLimite: 17, // até esta hora o pedido sai no mesmo dia
   retirada: 'O endereço é enviado pelo WhatsApp.',
   // Taxa: valor mínimo até "kmInclusos"; depois soma "porKm" a cada km (só ida, arredondado para cima).
-  tele: { minimo: 8, kmInclusos: 3, porKm: 2, maxKm: 10 },
+  tele: { minimo: 7, kmInclusos: 3, porKm: 1.5, maxKm: 10 },
 };
 
 const MASSA = 'farinha de trigo, açúcar, ovo, leite e manteiga';
