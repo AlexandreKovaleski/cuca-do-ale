@@ -25,6 +25,8 @@ test('pedido até as 17h sai hoje; depois, amanhã; Nata só no sábado', () => 
 test('taxa: mínimo até 3 km, R$ 2 por km depois, a combinar acima de 10 km', () => {
   const t = { minimo: 8, kmInclusos: 3, porKm: 2, maxKm: 10 };
   assert.deepEqual([0.4, 3, 3.1, 4, 6, 10, 10.1, null].map((k) => taxaDeEntrega(k, t)), [8, 8, 10, 10, 14, 22, null, null]);
+  const gratis = { minimo: 0, kmInclusos: 5, porKm: 1.5, maxKm: 10 };
+  assert.deepEqual([1, 5, 5.1, 6, 7].map((k) => taxaDeEntrega(k, gratis)), [0, 0, 1.5, 1.5, 3]);
 });
 
 test('distância pela rua e número, com o bairro como reserva', () => {
@@ -46,6 +48,7 @@ test('mensagem soma a taxa, ou avisa que falta combinar', () => {
     bairro: 'Centro', km: 3.4, taxa: 10, pagamento: 'Dinheiro', troco: 'R$ 100' };
   const m = mensagem(p);
   for (const s of ['2x Uva: R$ 50,00', 'sábado', 'R$ 10,00 (3,4 km', 'troco para R$ 100', '*Total: R$ 60,00*']) assert.ok(m.includes(s), s + '\n' + m);
+  assert.ok(mensagem({ ...p, taxa: 0 }).includes('Grátis (3,4 km'));
   assert.ok(mensagem({ ...p, km: null, taxa: null }).endsWith('*Total: R$ 50,00* + entrega'));
   assert.ok(mensagem({ ...p, modo: 'retirada' }).endsWith('*Total: R$ 50,00*'));
 });

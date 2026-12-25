@@ -90,7 +90,8 @@ for i in range(0, len(chaves), 90):
     assert resp["code"] == "Ok", resp
     for c, d in zip(lote, resp["distances"][0][1:]):
         estimados += d is None
-        km[c] = round(d / 1000 if d is not None else reta_km((lat0, lon0), pontos[c]) * FATOR_RUA, 1)
+        # no mínimo 1 km, para o arquivo público não apontar a quadra da cozinha
+        km[c] = max(1, round(d / 1000 if d is not None else reta_km((lat0, lon0), pontos[c]) * FATOR_RUA, 1))
     time.sleep(1.1)
 
 ruas = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))

@@ -6,8 +6,8 @@ export const loja = {
   horaLimite: 17, // até esta hora o pedido sai no mesmo dia
   horaEntrega: 'das 20h às 20h30',
   retirada: 'O endereço é enviado pelo WhatsApp.',
-  // Taxa: valor mínimo até "kmInclusos"; depois soma "porKm" a cada km (só ida, arredondado para cima).
-  tele: { minimo: 7, kmInclusos: 3, porKm: 1.5, maxKm: 10 },
+  // Taxa: valor mínimo (0 = grátis) até "kmInclusos"; depois soma "porKm" a cada km (só ida, arredondado para cima).
+  tele: { minimo: 0, kmInclusos: 5, porKm: 1.5, maxKm: 10 },
 };
 
 const MASSA = 'farinha de trigo, açúcar, ovo, leite, manteiga e fermento';
@@ -47,7 +47,7 @@ export const grupos = [
     { nome: 'Salame com requeijão', de: 'Salami', recheio: 'salame com requeijão', podeConter: 'soja', salgada: true, novo: true, kcal: 380 },
   ] },
   { preco: 40, fatia: 'california', sabores: [
-    { nome: 'Califórnia', recheio: null, novo: true }, // recheio null = "pergunte pelo WhatsApp"
+    { nome: 'Califórnia', de: 'Feige, Ananas und Pfirsich', recheio: 'figo, abacaxi e pêssego', novo: true, kcal: 280 },
     { nome: 'Calabresa com requeijão', de: 'Wurst', recheio: 'calabresa com requeijão', podeConter: 'soja', salgada: true, novo: true, kcal: 360 },
   ] },
   { preco: 45, fatia: 'farofa', sabores: [

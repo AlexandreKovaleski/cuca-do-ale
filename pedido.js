@@ -1,6 +1,8 @@
 // Regras do pedido, sem tela. Testes: node --test
 export const reais = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
 
+export const precoDaEntrega = (v) => (v === 0 ? 'Grátis' : reais(v));
+
 export const normalizar = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const unico = (l) => (l.length === 1 ? l[0] : undefined);
 const TIPOS = /^(rua|r|avenida|av|travessa|tv|estrada|rodovia|beco) /;
@@ -58,7 +60,7 @@ export function mensagem(p) {
   l.push('', `*Nome:* ${p.nome}`, `*Data:* ${porExtenso(p.data)}`);
   if (p.modo === 'entrega') {
     l.push(`*Entrega:* ${p.rua}, ${p.numero}${p.complemento ? ` (${p.complemento})` : ''}, ${p.bairro}`);
-    l.push(`*Taxa de entrega:* ${p.taxa === null ? 'a combinar' : `${reais(p.taxa)} (${String(p.km).replace('.', ',')} km, estimativa)`}`);
+    l.push(`*Taxa de entrega:* ${p.taxa === null ? 'a combinar' : `${precoDaEntrega(p.taxa)} (${String(p.km).replace('.', ',')} km, estimativa)`}`);
   } else l.push('*Retirada* no local');
   l.push(`*Pagamento:* ${p.pagamento}${p.troco ? `, troco para ${p.troco}` : ''}`);
   if (p.obs) l.push(`*Observações:* ${p.obs}`);
