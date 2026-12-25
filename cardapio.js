@@ -10,7 +10,7 @@ export const loja = {
   tele: { minimo: 7, kmInclusos: 3, porKm: 1.5, maxKm: 10 },
 };
 
-const MASSA = 'farinha de trigo, açúcar, ovo, leite e manteiga';
+const MASSA = 'farinha de trigo, açúcar, ovo, leite, manteiga e fermento';
 const FAROFA = 'farinha de trigo, açúcar e manteiga';
 
 // alergicos: o que o sabor tem além de trigo, ovo e leite, que estão em todas.
