@@ -209,7 +209,7 @@ document.addEventListener('visibilitychange', mostrarPrazo);
 document.querySelectorAll('.limite').forEach((el) => { el.textContent = `${loja.horaLimite}h`; });
 $('#hora-entrega').textContent = loja.horaEntrega;
 const t = loja.tele;
-$('#regra-taxa').textContent = `${precoDaEntrega(t.minimo)} até ${t.kmInclusos} km. Depois, ${reais(t.porKm)} por km a mais. Acima de ${t.maxKm} km, combinamos pelo WhatsApp.`;
+$('#regra-taxa').textContent = `Grátis até ${t.gratisAte} km. Acima disso, ${reais(t.minimo)} até ${t.gratisAte + 1} km e mais ${reais(t.porKm)} a cada km seguinte. Acima de ${t.maxKm} km, combinamos pelo WhatsApp.`;
 $('#retirada').textContent = `Retirada sem taxa. ${loja.retirada} Combine o horário por lá também.`;
 $('#onde-retirar').textContent = `Sem taxa. ${loja.retirada}`;
 mostrar();

@@ -49,9 +49,9 @@ export function acharKm(dados, bairro, rua, numero) {
 }
 
 // null = a combinar
-export function taxaDeEntrega(km, { minimo, kmInclusos, porKm, maxKm }) {
+export function taxaDeEntrega(km, { gratisAte, minimo, porKm, maxKm }) {
   if (km === null || km > maxKm) return null;
-  return minimo + porKm * Math.max(0, Math.ceil(km) - kmInclusos);
+  return km <= gratisAte ? 0 : minimo + porKm * (Math.ceil(km) - gratisAte - 1);
 }
 
 export function mensagem(p) {

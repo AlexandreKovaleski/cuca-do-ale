@@ -22,11 +22,9 @@ test('pedido até as 17h sai hoje; depois, amanhã; Nata só no sábado', () => 
   assert.ok(erroNaData('', sexta(9), 17, false));
 });
 
-test('taxa: mínimo até 3 km, R$ 2 por km depois, a combinar acima de 10 km', () => {
-  const t = { minimo: 8, kmInclusos: 3, porKm: 2, maxKm: 10 };
-  assert.deepEqual([0.4, 3, 3.1, 4, 6, 10, 10.1, null].map((k) => taxaDeEntrega(k, t)), [8, 8, 10, 10, 14, 22, null, null]);
-  const gratis = { minimo: 0, kmInclusos: 5, porKm: 1.5, maxKm: 10 };
-  assert.deepEqual([1, 5, 5.1, 6, 7].map((k) => taxaDeEntrega(k, gratis)), [0, 0, 1.5, 1.5, 3]);
+test('taxa: grátis até 5 km, R$ 6 no sexto, R$ 1,50 por km seguinte, a combinar acima de 10 km', () => {
+  const t = { gratisAte: 5, minimo: 6, porKm: 1.5, maxKm: 10 };
+  assert.deepEqual([1, 5, 5.1, 6, 6.1, 9.3, 10, 10.1, null].map((k) => taxaDeEntrega(k, t)), [0, 0, 6, 6, 7.5, 12, 12, null, null]);
 });
 
 test('distância pela rua e número, com o bairro como reserva', () => {
